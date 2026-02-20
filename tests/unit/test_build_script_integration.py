@@ -5,6 +5,7 @@ build.sh in a subprocess with mocked commands to prevent actual builds.
 """
 
 import os
+import shutil
 import subprocess
 import tempfile
 
@@ -34,14 +35,17 @@ def run_build_sh(args, env_overrides=None, cwd=None):
     if env_overrides:
         env.update(env_overrides)
 
-    result = subprocess.run(
-        ["bash", BUILD_SH] + args,
-        capture_output=True,
-        text=True,
-        cwd=cwd or REPO_ROOT,
-        env=env,
-        timeout=30,
-    )
+    try:
+        result = subprocess.run(
+            ["bash", BUILD_SH] + args,
+            capture_output=True,
+            text=True,
+            cwd=cwd or REPO_ROOT,
+            env=env,
+            timeout=30,
+        )
+    finally:
+        shutil.rmtree(fake_bin, ignore_errors=True)
     return result.returncode, result.stdout, result.stderr
 
 
